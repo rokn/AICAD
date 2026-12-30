@@ -1,0 +1,3 @@
+aicad/static/vendor/** linguist-vendored -diff
+uv.lock linguist-generated
+*.woff2 binary

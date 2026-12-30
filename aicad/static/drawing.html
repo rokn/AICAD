@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>{{title}} drawing</title>
+<style>
+@font-face { font-family: Barlow; src: url(/fonts/barlow-latin-400-normal.woff2); }
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #c5d1c8; font: 11pt Barlow, sans-serif; color: #17251f; }
+nav { padding: 12px; text-align: center; }
+button { font: inherit; padding: 6px 14px; background: #2a3f9d; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+main { position: relative; width: 297mm; height: 210mm; margin: 0 auto 20px; background: #fff; }
+svg { position: absolute; inset: 0; width: 297mm; height: 210mm; }
+path { fill: none; stroke: #17251f; stroke-width: .35; stroke-linecap: round; stroke-linejoin: round; }
+.hidden { stroke-width: .15; stroke-dasharray: 1.4 .9; }
+.dim { stroke: #2a3f9d; stroke-width: .18; }
+text { font: 3.6px Barlow, sans-serif; fill: #2a3f9d; text-anchor: middle; }
+footer { position: absolute; left: 8mm; right: 8mm; bottom: 8mm; display: flex; border: .35mm solid; }
+footer div { flex: 1 1 auto; padding: 1.5mm 3mm; border-left: .2mm solid; }
+footer div:first-child { border: 0; flex-grow: 2; font-weight: 600; }
+small { display: block; font-size: 7.5pt; font-weight: 400; color: #506158; }
+@media print { nav { display: none; } body { background: #fff; } main { margin: 0; } }
+</style>
+<nav><button onclick="print()">Print or save as PDF</button></nav>
+<main><svg viewBox="0 0 297 210">{{svg}}</svg><footer>{{block}}</footer></main>
+</html>

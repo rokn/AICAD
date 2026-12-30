@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aicad</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 13h12v-3h-2V7a4 4 0 0 0-8 0v3H2z' fill='%232a3f9d'/><circle cx='8' cy='7' r='1.7' fill='white'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<section id="chat" aria-label="Chat">
+  <header>
+    <button id="project" type="button" aria-haspopup="dialog" title="Open another part, or rename this one"><h1 id="name">aicad</h1></button>
+    <button id="new" type="button">New part</button>
+  </header>
+  <div id="log" tabindex="0" aria-label="Conversation"></div>
+  <p id="status" role="status" hidden></p>
+  <form id="composer">
+    <div id="refs"></div>
+    <div id="pointing" hidden><span id="measured"></span><button id="explain" type="button">Explain this</button></div>
+    <textarea id="text" rows="3" aria-label="Message to Claude" placeholder="Describe a change. Click a face or edge to point at it."></textarea>
+    <div class="row">
+      <button id="attach" type="button" title="Attach a photo, a sketch, or a STEP file to design around. You can also paste or drop them.">Attach</button>
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,.step,.stp" multiple hidden>
+      <select id="model" aria-label="Claude model"></select>
+      <button id="takes" type="button" aria-pressed="false" title="Ask for three different designs and pick one">3 options</button>
+      <span class="push"></span>
+      <button id="stop" type="button" hidden>Stop</button>
+      <button id="send" class="primary">Send</button>
+    </div>
+  </form>
+</section>
+
+<main id="stage" aria-label="Model viewer">
+  <canvas id="canvas"></canvas>
+  <canvas id="ink" hidden></canvas>
+  <div id="tools">
+    <div class="group" role="group" aria-label="View">
+      <button data-view="iso">Iso</button><button data-view="front">Front</button><button data-view="right">Right</button><button data-view="top">Top</button><button id="fit" title="Fit to view (F)">Fit</button>
+    </div>
+    <div class="group" role="group" aria-label="Inspect">
+      <button id="section" aria-pressed="false" title="Cut through the part">Section</button>
+      <button id="compare" aria-pressed="false" title="Show material added and removed since another version">Compare</button>
+      <button id="walls" aria-pressed="false" title="Colour the part by wall thickness">Walls</button>
+      <button id="draw" aria-pressed="false" title="Draw on the view to show Claude what you mean">Draw</button>
+    </div>
+  </div>
+  <div id="section-bar" class="bar" hidden>
+    <select id="section-axis" aria-label="Section direction"><option value="x">Across X</option><option value="y" selected>Across Y</option><option value="z">Across Z</option></select>
+    <input id="section-pos" type="range" min="0" max="1" step="0.002" value="0.5" aria-label="Section position">
+    <output id="section-out"></output>
+    <button id="section-flip" type="button">Flip</button>
+  </div>
+  <div id="draw-bar" class="bar" hidden>
+    <span>Circle or sketch what you mean.</span><button id="ink-clear" type="button">Clear</button><button id="ink-done" type="button" class="primary">Add to message</button>
+  </div>
+  <div id="legend" hidden></div>
+  <p id="hover" hidden></p>
+  <p id="empty" hidden>Nothing here yet. Tell Claude what to make.</p>
+</main>
+
+<aside id="side" aria-label="Model details">
+  <header role="tablist">
+    <button role="tab" id="tab-params" aria-selected="true" aria-controls="params">Parameters</button>
+    <button role="tab" id="tab-print" aria-selected="false" aria-controls="print">Print <span id="badge" hidden></span></button>
+    <button role="tab" id="tab-code" aria-selected="false" aria-controls="code">Code</button>
+  </header>
+  <div id="params" role="tabpanel" aria-labelledby="tab-params">
+    <p id="lock" hidden>Claude is editing. Controls unlock when it finishes.</p>
+    <form id="controls"></form>
+    <div id="facts"></div>
+    <div id="helpers"></div>
+  </div>
+  <div id="print" role="tabpanel" aria-labelledby="tab-print" hidden>
+    <div id="verdict" aria-live="polite"></div>
+    <div id="handoff"></div>
+    <form id="setup"></form>
+    <div id="after"></div>
+  </div>
+  <div id="code" role="tabpanel" aria-labelledby="tab-code" hidden>
+    <div class="row"><button id="changes" type="button" aria-pressed="false">Show changes</button><button id="promote" type="button" disabled title="Select a number in the code first">Make it a slider</button></div>
+    <textarea id="source" spellcheck="false" autocapitalize="off" aria-label="model.py"></textarea>
+    <pre id="patch" tabindex="0" hidden></pre>
+    <pre id="code-error" role="alert" hidden></pre>
+    <div class="row end"><button id="revert" type="button" disabled>Discard changes</button><button id="build" type="button" class="primary" disabled>Build</button></div>
+  </div>
+  <footer>
+    <span>Export</span><a data-fmt="step">STEP</a><a data-fmt="stl">STL</a><a data-fmt="3mf">3MF</a><a id="drawing" target="_blank">Drawing</a>
+  </footer>
+</aside>
+
+<section id="history" aria-label="History">
+  <div id="rule" role="slider" tabindex="0" aria-label="Version" aria-valuemin="1"></div>
+  <div id="caption">
+    <p id="now"></p>
+    <button id="star" type="button">Name this version</button>
+    <button id="play" type="button">Play history</button>
+    <button id="film" type="button" title="Save a video of the design taking shape">Save video</button>
+  </div>
+</section>
+
+<dialog id="gallery" aria-labelledby="gallery-title">
+  <header><h2 id="gallery-title">Your parts</h2><button id="gallery-close" type="button">Close</button></header>
+  <form id="rename"><label for="new-name">Name of this part</label><input id="new-name" type="text" maxlength="80"><button>Rename</button></form>
+  <div id="shelf"></div>
+</dialog>
+</body>
+</html>
