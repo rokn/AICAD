@@ -8,7 +8,7 @@ Chat with Claude to design parts in [build123d](https://build123d.readthedocs.io
 
 You need [uv](https://docs.astral.sh/uv/) and a [Claude Code](https://claude.com/claude-code) login. Chat uses that login, so run `claude` and sign in once if you haven't. macOS is recommended, because models run in a sandbox there (see [Safety](#safety)).
 
-    git clone git@github.com:rokn/AICAD.git
+    git clone https://github.com/rokn/AICAD.git
     cd AICAD
     uv run aicad
 
